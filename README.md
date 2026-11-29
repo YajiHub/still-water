@@ -1,10 +1,10 @@
 # Still Water — ITSD 85 Labs 5 & 6
 
-Student: Jopur Jay Montecillo II (solo; commits as `YajiHub` and under my name)  Section: _TBD_  Instructor: _TBD_  Platform: Android
+Student: Jopur Jay Montecillo II (solo; commits as `YajiHub` and under my name)  Section: 4C  Instructor: _TBD_  Platform: Android
 
 This repository holds two labs:
-- **Lab 5:** a mobile game with level progression and offline/online multiplayer (`client/` Unity game + `server/` Colyseus server). Release: `lab5-v1.0`.
-- **Lab 6:** automated CI/CD. The game server is linted, tested and deployed automatically by GitHub Actions to a self-hosted Ubuntu server. Release: `lab6-v1.0`.
+- **Lab 5:** a mobile game with level progression and offline/online multiplayer (`client/` Unity game + `server/` Colyseus server). Release: `lab5-v1.0` (to be published).
+- **Lab 6:** automated CI/CD. The game server is linted, tested and deployed automatically by GitHub Actions to a self-hosted Ubuntu server. Release: `lab6-v1.0` (to be published).
 
 For project context, start at [AGENTS.md](AGENTS.md).
 
@@ -15,7 +15,7 @@ For project context, start at [AGENTS.md](AGENTS.md).
 ## About the game
 Memorize the glowing safe platforms, then jump across a flooded "poolrooms" hall without splashing, because the Listener, a blind creature in the water, hunts by sound. Five levels add moving, crumbling, one-way and fake platforms and a faster Listener. Details: [docs/GDD.md](docs/GDD.md).
 
-![In-game view on an Android phone](docs/screenshots/hybrid-horror.jpg)
+![Level 3 in the final build](docs/screenshots/unity-play.jpg)
 
 ## How to play
 - **Left thumb:** joystick to move. **Right thumb:** drag to look; **Jump** button (and **PUSH** in multiplayer). The layout can be edited in Settings → Edit control layout.
@@ -35,13 +35,18 @@ Memorize the glowing safe platforms, then jump across a flooded "poolrooms" hall
 The APK is attached to the `lab5-v1.0` release _(to be published)_.
 
 ## Playtest results
-_Top 3 findings and fixes (after the playtest)._
+No playtest with outside players has been run yet. The developer's own testing (details in the paper, Section VI):
+1. **Frame rate:** the phone ran at Android's default 30 fps; a 60 fps target at start-up gave 55–60 fps while moving.
+2. **Jumps:** quick taps cut jumps short; the low-jump multiplier went from 2.5 to 1.5.
+3. **Difficulty:** Level 2 took 2–3 tries and was retuned (50 platforms, gaps 2.2–2.7 m, 110 s limit); the generated Level 3 felt "very easy" and was hand-tuned (3–4 tries).
+
+Automated tests on 29 Nov 2026: 175/175 server tests and 112/112 Unity EditMode tests pass.
 
 ## Credits
 See [docs/CREDITS.md](docs/CREDITS.md).
 
 ## Paper
-[docs/paper-lab5.pdf](docs/paper-lab5.pdf) (draft; playtest results to be added) · contribution log: [docs/contribution-log-lab5.pdf](docs/contribution-log-lab5.pdf)
+[docs/paper-lab5.pdf](docs/paper-lab5.pdf) · contribution log: [docs/contribution-log-lab5.pdf](docs/contribution-log-lab5.pdf)
 
 ---
 
@@ -83,7 +88,7 @@ The `protect-main` ruleset requires a pull request and a green `test` check. Wor
 Over 19 successful deploys (3–17 Nov 2026), median merge-to-live time was **98 s** (mean 135 s, range 60–436 s). Every run: [docs/paper-lab6.pdf](docs/paper-lab6.pdf), Appendix B.
 
 ## Screenshots
-[docs/screenshots/](docs/screenshots/): `cp2-tests-and-dev.png`, `cp3-repo.png`, `cp4-test-green.png`, `cp5-vm-dry-run.png`, `cp6-deploy-green.png`, `cp-testA-run.png`, `cp-testB-run.png`, `cp-testB.png`, `cp-testC-m1.png`, `cp-testC-m2.png`.
+[docs/screenshots/](docs/screenshots/): `cp2-npm-test.png`, `cp2-hello-dev.png`, `cp2-health-dev.png`, `cp3-repo.png`, `cp4-test-green.png`, `cp5-vm-dry-run.png`, `cp6a-runner-api.png`, `cp6-deploy-green.png`, `cp6c-health-log.png`, `cp-testA-run.png`, `cp-testB-run.png`, `cp-testB.png`, `cp-testC-m1.png`, `cpC-revert-health-log.png`, `cp-testC-m2.png`. Game screens: `unity-*.jpg`.
 
 ## Paper
 [docs/paper-lab6.pdf](docs/paper-lab6.pdf)

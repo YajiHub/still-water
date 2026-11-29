@@ -1,23 +1,24 @@
-"""Builds docs/paper/paper-lab5.docx (ITSD 85 Lab 5 paper).
+"""Builds docs/paper-lab5.docx (ITSD 85 Lab 5 paper).
 
-Everything about the game comes from the repository. Playtest numbers do NOT exist yet: every value that must come
-from real testers is a highlighted [fill-in]. Never replace them with invented data.
+Everything comes from the repository, the session notes in docs/sessions/, the save file and the test runs of
+29 Nov 2026. No outside playtest was run, so the paper reports developer testing only and says so; never add
+invented tester data.
 """
 from pathlib import Path
 from ieee import Paper
 
 HERE = Path(__file__).parent
 REPO = HERE.parents[2]
-OUT = HERE.parents[1] / "paper-lab5.docx"
-F = "[[fill in]]"
+SHOTS = REPO / "docs/screenshots"
+OUT = Path(__import__("os").environ.get("PAPER_OUT_DIR", HERE.parents[1])) / "paper-lab5.docx"
 
 d = Paper()
 d.title(
-    "Design and Player Evaluation of Still Water: A Level-Based Mobile Horror Platformer with Offline and Online Multiplayer",
+    "Design and Evaluation of Still Water: A Level-Based Mobile Horror Platformer with Offline and Online Multiplayer",
     [
         "Jopur Jay Montecillo II",
-        "ITSD 85, Section [[SECTION]] — [[School / College]]",
-        "[[email address]]",
+        "ITSD 85, Section 4C, Department of Information Technology",
+        "College of Information Sciences and Computing, Central Mindanao University, Musuan, Bukidnon, Philippines",
     ],
 )
 
@@ -28,13 +29,14 @@ d.abstract(
     "hunts by sound. The game was built for Android with Unity 6.3 and has five levels that add moving, crumbling, "
     "one-way and fake platforms. Each level unlocks only after the previous one is cleared, and progress is saved on "
     "the phone. An offline solo campaign runs with no network code, and two to four players can race through all five "
-    "rooms together, either on two phones over a hotspot with one phone hosting, or over the internet on a free "
-    "Colyseus server whose state is authoritative. The game was evaluated by [[n]] testers from outside the project, "
-    "who played Levels 1–3 offline and one online match while thinking aloud, then rated 15 statements on a "
-    "five-point scale. The overall mean rating was [[M = x.xx, SD = x.xx]]; the highest item was [[item, M]] and the "
-    "lowest was [[item, M]]. [[Number]] issues were fixed and checked with [[n]] new testers. The results suggest that "
-    "[[one-sentence conclusion from the data]].",
-    "mobile game, level design, multiplayer, playtesting, Unity, user experience",
+    "rooms, either on two phones over a hotspot or over the internet on a Colyseus server whose state is "
+    "authoritative. The game was evaluated by the developer in three ways: automated tests (175 server tests and 112 "
+    "Unity EditMode tests, all passing), a walkthrough of the main screens and failure paths in the Unity Editor, and "
+    "play sessions in the Editor and on an Android phone during development, which led to six recorded changes such as "
+    "a 60 fps target. The developer cleared Levels 1–4 within their time limits. Seven of the ten requirements are "
+    "shown by tests, screens or session notes; a phone force-close, an airplane-mode run and a full two-phone race "
+    "are not yet recorded, and a playtest with outside players is still needed to judge enjoyment and difficulty.",
+    "mobile game, level design, multiplayer, software testing, Unity, Colyseus",
 )
 
 d.h("Introduction")
@@ -48,17 +50,18 @@ d.p(
 d.p(
     "The game was made for ITSD 85 Laboratory 5, which requires at least five levels, locked progression saved on the "
     "device, an offline mode playable in airplane mode, an online mode on two devices, and a structured playtest. This "
-    "paper reports the design, the implementation, and an evaluation with players. It addresses three research questions:"
+    "paper reports the design, the implementation, and the developer's evaluation of the game. It addresses three "
+    "research questions:"
 )
 d.bullets([
-    "*RQ1*: Does the level-unlocking system motivate players to continue? (form items 5 and 14, completion rates)",
-    "*RQ2*: How usable are the offline and online modes on a real phone? (items 3, 7, 8, 9, 12 and 13)",
-    "*RQ3*: Which design changes did playtest feedback lead to, and did they improve the retest results?",
+    "*RQ1*: Does the game meet the ten minimum requirements (R1–R10) of the laboratory?",
+    "*RQ2*: Do the rules for unlocking, stars, saving and the Listener behave as designed, offline and online?",
+    "*RQ3*: Which problems did play on a real phone reveal during development, and what changed because of them?",
 ])
 d.p(
     "The contributions are a complete level-based horror platformer with an offline campaign and two kinds of "
-    "multiplayer, a server-authoritative co-op race built on free tools, and the playtest findings with the changes "
-    "they led to. The project was built by one student [[confirm: individual work approved by the instructor]]."
+    "multiplayer, a server-authoritative co-op race built on free tools, and an evaluation that ties each requirement "
+    "to its evidence or marks it as not yet shown. The project was built by one student."
 )
 
 d.h("Related Work")
@@ -69,12 +72,12 @@ d.p(
     "The Game User Experience Satisfaction Scale (GUESS) includes usability, narrative, enjoyment and audio "
     "aesthetics among its factors [4], and the Player Experience Inventory separates functional "
     "consequences, such as ease of control, from psychosocial ones, such as mastery and curiosity [5]. The 15-item form "
-    "used here, supplied by the lab handout, covers similar ground in a shorter form suited to a classroom playtest."
+    "prepared for this project from the lab handout covers similar ground in a shorter form suited to a classroom playtest."
 )
 d.p(
     "Level progression and unlocking are commonly explained through self-determination theory: games are motivating "
     "when they satisfy needs for competence, autonomy and relatedness [6]. Unlocking the next level after a clear is a "
-    "direct signal of competence, which RQ1 tests. For mobile games, Korhonen and Koivisto proposed playability "
+    "direct signal of competence, which is why every level in Still Water must be cleared before the next opens. For mobile games, Korhonen and Koivisto proposed playability "
     "heuristics in three groups, game usability, mobility and gameplay, and validated them in expert evaluations of "
     "five mobile games [7]."
 )
@@ -138,9 +141,9 @@ d.table(
     ],
     widths=[0.45, 0.65, 0.9, 0.65, 0.65],
 )
-d.figure(REPO / "docs/screenshots/hybrid-horror.jpg",
-         "In-game view on an Android phone during development: glowing outlines mark platforms in the dark pool; the "
-         "joystick is on the left and the Jump button on the right. [[Replace with a capture of the final build.]]")
+d.figure(SHOTS / "unity-play.jpg",
+         "Level 3 in the final build (Unity Editor, Android target, landscape): timer and splash count at the top, "
+         "pause at the top left, joystick on the left and the Jump button on the right.")
 d.hh("Offline and online modes")
 d.p(
     "Offline play is the solo campaign; the Listener is the computer-controlled opponent, and no network code runs in "
@@ -163,8 +166,8 @@ d.h("Implementation")
 d.hh("Engine, structure and tools")
 d.p(
     "The client was built with Unity 6.3 LTS and the Universal Render Pipeline in C# [12], and exported as an Android "
-    "APK in fixed landscape orientation. The handout recommends Godot; Unity was used instead "
-    "[[confirm the instructor's approval]]. Fig. 3 shows the architecture. One reusable "
+    "APK in fixed landscape orientation. The handout recommends Godot; Unity was used instead, which the instructor "
+    "allows when the game has a frontend and a backend and meets the requirements. Fig. 3 shows the architecture. One reusable "
     "`LevelController` runs every level; the differences between levels live in `LevelConfig` assets and in level "
     "layouts generated by a seeded script, so no gameplay number is hard-coded. Game rules that do not need a scene, "
     "such as unlocking, stars and Listener tuning, are pure functions covered by EditMode tests."
@@ -218,129 +221,146 @@ d.p(
     "“Disconnected from server” and returns to the multiplayer menu."
 )
 d.p(
-    "The server's 175 automated tests run on every pull request in a GitHub Actions pipeline [14], which also deploys the "
-    "server automatically (Laboratory 6). The client compiles for Android and has 13 EditMode test files."
+    "The server's automated tests run on every pull request in a GitHub Actions pipeline [14], which also deploys the "
+    "server automatically (Laboratory 6). The client's rules are covered by Unity EditMode tests."
 )
 
 d.h("Evaluation Method")
-d.p("[[This section describes the planned procedure. Edit it to match what was actually done before submitting.]]", indent=0, after=2)
-d.hh("Participants")
 d.p(
-    "[[n]] players who were not involved in the project took part (Table III). [[Describe how they were recruited, e.g. "
-    "classmates from other sections, friends, family.]] Testers are identified only by codes T1–T[[n]]."
+    "No playtest with outside players was run for this paper. The game was evaluated by the developer with the methods "
+    "below, which check whether it works as designed but not whether other players enjoy it."
 )
-d.table(
-    "Participant profile",
-    [
-        ["Code", "Age range", "Plays mobile games", "Phone used"],
-        ["T1", F, F, F],
-        ["T2", F, F, F],
-        ["T3", F, F, F],
-        ["T4", F, F, F],
-        ["T5", F, F, F],
-    ],
-    widths=[0.45, 0.8, 1.05, 1.1],
-)
-d.hh("Procedure and instrument")
+d.hh("Automated tests")
 d.p(
-    "Each session took 15–20 minutes on a phone with a fresh install. The tester heard one sentence: “Please "
-    "play as you normally would and say out loud what you are thinking.” The controls and the goal were not "
-    "explained. Testers played Levels 1–3 offline, then one online match against the developer on a second phone. "
-    "The developer observed silently, filled in the observation sheet, and helped only after a tester had been stuck "
-    "for more than two minutes, recording any help given. Afterwards each tester completed the handout's feedback form: "
-    "15 statements rated from 1 (strongly disagree) to 5 (strongly agree) and six open questions. The procedure "
-    "followed the handout and common games user research practice, which small developers often have to adapt to "
-    "limited time and resources [15]."
+    "On 29 November 2026 the server suite was run with `npm test` (Node.js 24, `node:test`) and the client suite with "
+    "the Unity Test Runner in EditMode. The server tests cover movement validation, the race and co-op circuit rules, "
+    "scoring and level data. The client tests cover unlocking, stars and saving, jumps, sinking and ferry platforms, the "
+    "Listener's rules and look, level layouts, and network snapshots. One test checks that the Listener tuning in the "
+    "client's level assets equals the server's JSON copy."
 )
-d.hh("Analysis and ethics")
+d.hh("Walkthrough of screens and failure paths")
 d.p(
-    "For each statement the mean (M) and sample standard deviation (SD) were computed; a mean below 3.5 marked a problem "
-    "area. Means were read as strongly agree (4.20–5.00), agree (3.40–4.19), neutral (2.60–3.39), "
-    "disagree (1.80–2.59) or strongly disagree (1.00–1.79). Per level, the completion rate and the mean "
-    "number of attempts were computed from the observation sheets; a level below 60% completion or above four "
-    "attempts on average was treated as too hard. Open answers were grouped into themes and counted. [[Every tester "
-    "gave consent before playing; a parent or guardian consented for any tester under 18.]] No names, faces or "
-    "phone numbers were recorded, in line with the Philippine Data Privacy Act of 2012 (RA 10173)."
+    "On the same day the screens in Appendix G were opened in Play mode in the Unity Editor with the Android target and a landscape "
+    "Game view, following the screen flow in Fig. 1. To check locking, the save file was replaced for the session with "
+    "one that held clears for Levels 1 and 2 only, and restored afterwards. A loss was produced by walking off the "
+    "first platform of Level 3 and waiting in the water. A failed local join was produced by entering an unused host "
+    "address, and an online match was started with Quick Match on the free Render server. Each result was captured "
+    "as a screenshot (Fig. 4 and Appendix G)."
+)
+d.hh("Development play sessions")
+d.p(
+    "During development the developer played new builds in the Editor and, for some of them, on a mid-range Android "
+    "phone, and wrote the number of tries, the frame rate shown on screen and any problem into dated session notes "
+    "kept in the repository (4–16 November 2026). Some sessions planned for the phone, such as a full win, catch and "
+    "force-close loop, were deferred and not recorded. The best time and stars of each level come from the game's own save file. "
+    "This is the kind of informal, in-house playtesting that small developers often rely on when formal sessions with "
+    "outside players are hard to arrange [15]."
 )
 
 d.h("Results")
-d.hh("Ratings")
+d.hh("Automated tests")
 d.p(
-    "Table IV lists the ratings. [[Summarize: overall mean, which items were at or above 4.20, which fell below 3.5.]]"
-)
-items = [
-    "The game was fun to play.",
-    "I understood the goal of each level without help.",
-    "The touch controls were easy and responsive.",
-    "Each level felt a little harder than the last, but fair.",
-    "Unlocking the next level made me want to keep playing.",
-    "The win/lose result screen clearly showed how I did.",
-    "Offline mode worked smoothly.",
-    "Joining an online match was easy.",
-    "The online match felt responsive.",
-    "The graphics were clear and attractive.",
-    "The sound and music fit the game.",
-    "Text and buttons were easy to read and tap.",
-    "The game ran without crashes or freezes.",
-    "I would play this game again.",
-    "I would recommend this game to a friend.",
-]
-rows = [["#", "Statement", "M", "SD", "n"]] + [[i, s, "[[ ]]", "[[ ]]", "[[ ]]"] for i, s in enumerate(items, 1)]
-d.table("Feedback form results (1–5 scale)", rows, widths=[0.25, 2.25, 0.35, 0.35, 0.25], size=7)
-d.hh("Completion and observations")
-d.p(
-    "Fig. 4 shows the completion rate and mean attempts per level. [[Report each level, e.g. “Level 1 was "
-    "cleared by 5 of 5 testers (M = 1.8 attempts); Level 3 by 3 of 5 (M = 4.2).”]] [[Name the places where "
-    "testers got stuck, with quotes in quotation marks and tester codes, e.g. (T3).]]"
-)
-d.placeholder_figure("Completion rate (bars) and mean attempts (line) for Levels 1–3.",
-                     "Fig. 3: chart from the observation sheets (LibreOffice Calc), added after the playtest")
-d.hh("Themes, fixes and retest")
-d.p(
-    "[[Count how many testers mentioned each theme: controls, difficulty, clarity, bugs, online, art and sound.]] "
-    "Table V lists the issues, the changes made, and the results with [[2+]] new testers."
+    "All 175 server tests in 25 suites and all 112 EditMode tests in 14 fixtures passed (Table III). The server suite "
+    "took 23 s and the EditMode suite 0.32 s."
 )
 d.table(
-    "Action plan and retest",
+    "Automated test results, 29 November 2026",
     [
-        ["Issue", "Testers", "Severity", "Fix", "Retest"],
-        [F, "[[x/n]]", F, F, F],
-        [F, "[[x/n]]", F, F, F],
-        [F, "[[x/n]]", F, F, F],
+        ["Suite", "What it covers", "Tests", "Passed"],
+        ["Server (node:test)", "Movement checks, race and circuit rules, scores, levels", "175", "175"],
+        ["ProgressRules, SaveSystem", "Unlocking, stars, best records, save file", "22", "22"],
+        ["Jump, Sink, Ferry rules", "Jumping, sinking and moving platforms", "44", "44"],
+        ["Listener rules, look, tuning", "Hunting, catches, splash speed-up, parity", "26", "26"],
+        ["Layouts, snapshots, other", "Level layouts, network snapshots, look, smoke", "20", "20"],
     ],
-    widths=[0.9, 0.5, 0.55, 0.85, 0.6],
+    widths=[1.0, 1.65, 0.38, 0.42],
+)
+d.hh("Requirements and failure paths")
+d.p(
+    "Appendix B maps each requirement to its evidence. Level Select listed "
+    "Levels 4 and 5 as “Locked” when only two levels were cleared (Fig. 4a). Level 3 opened with its goal banner "
+    "(Fig. 4b). A fall raised the splash count and changed the Jump button to CLIMB (Fig. 4c); staying in the water "
+    "triggered the catch close-up (Fig. 4d) and the result screen with Retry and Menu (Fig. 4e). The pause menu "
+    "offered Resume, Retry, Sound and Menu. Joining an unused host address ended within 15 s with the message "
+    "“Connection timed out. Check the host address and hotspot.” and the game kept running. Quick Match reached the "
+    "Render server and opened the co-op lobby with one of four players (Fig. 4f). The Editor "
+    "showed 58–60 fps on the development laptop."
+)
+d.figure(HERE / "lab5-fig3-screens.jpg",
+         "Screens captured in Play mode in the Unity Editor on 29 November 2026 (Android target, landscape).",
+         max_h_in=4.6)
+d.hh("Findings from development play")
+d.p(
+    "Table IV lists the problems that play on the phone and in the Editor revealed, with the change made for each. "
+    "The developer cleared Levels 1–4 within their limits (Table V); Level 5 had no recorded clear in the save file."
+)
+d.table(
+    "Problems found in development play and the changes made",
+    [
+        ["Found (date)", "Change", "Result"],
+        ["Phone ran at 30 fps, Android's default (4 Nov)", "Target 60 fps at start-up", "55–60 fps while moving"],
+        ["Quick taps cut jumps short (4 Nov)", "Low-jump multiplier 2.5 → 1.5", "Not re-measured"],
+        ["First phone test of the dark look (4 Nov)", "Brightened; headlamp and lamp grid (5 Nov)", "Not re-measured"],
+        ["Level 2 first layout: 2–3 tries (5 Nov)", "Retuned: 50 tiles, gaps 2.2–2.7 m, limit 110 s", "★★★ in 43 s"],
+        ["Generated Level 3 “very easy” (6 Nov)", "Made harder, then hand-tuned (max gap 3.1 m)", "3–4 tries"],
+        ["Level 4 missing on the phone (6 Nov)", "Added the scene to the build list", "Not re-checked"],
+    ],
+    widths=[1.3, 1.25, 0.9],
+)
+d.table(
+    "Developer's best clears from the save file",
+    [
+        ["Level", "Time limit (par)", "Best time", "Stars"],
+        ["1 Shallow End", "120 s (60 s)", "22.2 s", "3"],
+        ["2 Deep End", "110 s (55 s)", "17.1 s", "3"],
+        ["3 Current", "180 s (95 s)", "87.7 s", "2"],
+        ["4 Undertow", "200 s (120 s)", "78.8 s", "3"],
+        ["5 The Drain", "220 s (140 s)", "not recorded", "–"],
+    ],
+    widths=[1.0, 1.0, 0.8, 0.5],
 )
 
 d.h("Discussion")
 d.p(
-    "*RQ1:* [[Use items 5 and 14 and the completion rates: did unlocking motivate testers to continue?]] *RQ2:* "
-    "[[Use items 3, 7, 8, 9, 12 and 13: how usable were offline and online play on a real phone?]] *RQ3:* [[Which "
-    "changes came from the feedback, and did the retest improve?]]"
+    "*RQ1:* Seven requirements (R1–R4 and R8–R10) are shown by a test, a captured screen or a session note. For R5–R7 "
+    "the rules are tested, but a force-close on the phone, an airplane-mode run and a complete race between two "
+    "phones were not recorded (Appendix B). *RQ2:* The rules behaved as designed in every automated test, and the failure paths ended in a "
+    "message rather than a crash. Because unlocking, stars and saving are pure functions with their own tests, a "
+    "change to a level cannot break them unnoticed. *RQ3:* Play on the phone found problems that the Editor hid: the "
+    "default 30 fps, jumps cut short by quick taps, and a scene left out of the build list. Each was fixed, but only "
+    "the frame-rate fix has a recorded re-check on the phone. The developer's times sit well under every time limit, which is expected from someone who "
+    "built the levels; a first-time player will need more tries."
 )
 d.p(
-    "Several design decisions can be judged without the playtest data. Sharing one level set between solo, local and "
-    "online play kept the five rooms consistent, but every change to a level had to be checked in all three modes. "
-    "Keeping results on the server or host phone made scoring fair and simple to test, at the cost of a sleeping free "
-    "server that needs up to 90 s to wake. The control layout can be edited because no single touch scheme suits every player: in a 12-participant study "
-    "of four movement interfaces on Android, directional buttons produced far less off-path movement than a soft "
-    "joystick [16]. The study has limits: a small sample, [[who the testers were]], one platform (Android), [[number and models of phones]], and a single developer who also ran the sessions, "
-    "which may bias the observations."
+    "Several design decisions shaped these results. Sharing one level set between solo, local and online play kept the "
+    "five rooms consistent, but every change to a level had to be checked in all three modes. Keeping results on the "
+    "server or host phone made scoring fair and simple to test, at the cost of a sleeping free server that needs up to "
+    "90 s to wake. The control layout can be edited because no single touch scheme suits every player: in a "
+    "12-participant study of four movement interfaces on Android, directional buttons produced far less off-path "
+    "movement than a soft joystick [16]."
+)
+d.p(
+    "The evaluation has clear limits. Every session was played by the developer, who knows the safe paths, so the "
+    "results say little about how fun, clear or hard the game is for new players, which is what instruments such as "
+    "GameFlow [3] and GUESS [4] measure. The walkthrough ran in the Editor, not on a phone, and phone frame rates were "
+    "read from the on-screen counter, not logged. Only Android was tested, and the phones used were not logged by model."
 )
 
 d.h("Conclusion and Future Work")
 d.p(
-    "Still Water met the laboratory's requirements with five levels of rising difficulty, saved progression, an offline "
-    "campaign, and multiplayer on two to four phones decided by an authoritative host or server. [[Main finding from "
-    "the playtest in one sentence.]] Future work includes the planned offline rival, a tutorial, adjustable text size, "
-    "and a larger study with players outside the developer's circle."
+    "Still Water implements five levels of rising difficulty, saved progression, an offline campaign, and "
+    "multiplayer for two to four phones decided by an authoritative host or server, and 287 automated tests confirm "
+    "its rules. The next steps are the missing phone checks for R5–R7 and a playtest with five or more outside players using the 15-item "
+    "form in Appendix D, followed by fixes and a retest. Other future work includes a tutorial, adjustable text size, "
+    "logged frame rates on more phones, and the planned offline rival."
 )
 
 d.h("Acknowledgment")
 d.p(
-    "The author thanks [[instructor name]] and the playtesters (T1–T[[n]]). AI tools were used in this work: Claude "
+    "The author thanks the ITSD 85 instructor for the laboratory design. AI tools were used in this work: Claude "
     "(Anthropic) and ChatGPT (OpenAI) assisted with writing and reviewing code, art-generation scripts and "
-    "documentation, and Claude drafted this paper from the repository and the author's notes. [[The playtest data were "
-    "collected and entered by the author.]] The author reviewed and is responsible for all content."
+    "documentation, and Claude drafted this paper from the repository and the author's notes. The author reviewed and "
+    "is responsible for all content."
 )
 
 d.references([
@@ -384,55 +404,68 @@ d.appendix("Appendix (not counted in page length)")
 d.h("A. Links")
 d.bullets([
     "Repository: https://github.com/YajiHub/still-water (shared with Lab 6). GDD: docs/GDD.md; credits: docs/CREDITS.md.",
-    "Release with APK: [[https://github.com/YajiHub/still-water/releases/tag/lab5-v1.0 — create it, attach the APK and this PDF]]",
-    "Demo video (2–3 min): [[Google Drive or unlisted YouTube link]]",
+    "Release with the APK: [[https://github.com/YajiHub/still-water/releases/tag/lab5-v1.0 (to be created)]]",
+    "Demo video (2–3 min, Levels 4–5 and an online match): [[Google Drive or unlisted YouTube link]]",
     "Online server: https://still-water-server.onrender.com (free tier; wakes in up to 90 s).",
 ])
 d.h("B. Requirement checklist (R1–R10)")
-d.table("Table A-I. How the game meets each minimum requirement", [
-    ["#", "Requirement", "How Still Water meets it", "Shown on phone"],
-    ["R1", "5+ levels, each harder or different", "Five levels (Table I)", F],
-    ["R2", "Clear goal per level", "Goal banner at level start", F],
-    ["R3", "Win/lose + result screen with Retry/Next/Menu", "Door = win; caught or time up = lose; stars", F],
-    ["R4", "Level n+1 locked until n cleared", "Level Select shows “Locked”", F],
-    ["R5", "Progress survives closing the app", "save.json written before the Result screen", F],
-    ["R6", "Offline mode in airplane mode", "Solo campaign; no network code", F],
-    ["R7", "Online match on two devices", "Local Multiplayer (hotspot) and Online (Colyseus), 2–4 players", F],
-    ["R8", "Mode select + clear error if server unreachable", "Title = Solo / Local / Online; error message, back to menu", F],
-    ["R9", "Real phone, fixed orientation, touch", "Android APK, landscape, joystick + buttons, editable layout", F],
-    ["R10", "Title, pause, sound on/off, readable text", "Pause: Resume/Retry/Sound/Menu; Sound in Settings", F],
-], widths=[0.4, 2.0, 3.0, 1.0], size=8.5)
+d.table("Table A-I. How the game meets each minimum requirement, and the evidence", [
+    ["#", "Requirement", "How Still Water meets it", "Shown by", "Not yet shown"],
+    ["R1", "5+ levels, each harder or different", "Five levels (Table I)", "Tables I, V; Fig. A-2", "A recorded clear of Level 5"],
+    ["R2", "Clear goal per level", "Goal banner at level start", "Fig. A-3", "–"],
+    ["R3", "Win/lose + result screen with Retry/Next/Menu", "Door = win; caught or time up = lose; stars", "Fig. A-7; Editor win (5 Nov note); tests", "Win screen capture"],
+    ["R4", "Level n+1 locked until n cleared", "Level Select shows “Locked”", "Fig. A-2; ProgressRules tests", "–"],
+    ["R5", "Progress survives closing the app", "save.json written before the Result screen", "SaveSystem tests", "Force-close on a phone"],
+    ["R6", "Offline mode in airplane mode", "Solo campaign; no network code", "Design rule; solo play", "Airplane-mode run"],
+    ["R7", "Online match on two devices", "Local Multiplayer (hotspot) and Online (Colyseus), 2–4 players", "Fig. A-12, A-14; server tests", "Complete two-phone race"],
+    ["R8", "Mode select + clear error if server unreachable", "Title = Solo / Local / Online; error message, back to menu", "Fig. A-1, A-13", "–"],
+    ["R9", "Real phone, fixed orientation, touch", "Android APK, landscape, joystick + buttons, editable layout", "Phone sessions (Appendix C)", "–"],
+    ["R10", "Title, pause, sound on/off, readable text", "Pause: Resume/Retry/Sound/Menu; Sound in Settings", "Fig. A-6, A-9", "–"],
+], widths=[0.35, 1.55, 2.0, 1.45, 1.15], size=8.5)
 d.p("Accepted deviations: solo developer; Unity and Colyseus instead of Godot and Nakama; co-op race for 2–4 "
     "players instead of 1-vs-1; no separate offline AI rival (the Listener is the computer opponent); locked levels "
     "show the word “Locked” instead of an icon; the repository is shared with Lab 6.", indent=0, after=4)
-d.h("C. Phone test matrix")
-d.table("Table A-II. Phone test matrix", [
-    ["Test", "Phone 1 ([[model, Android version]])", "Phone 2 ([[model, Android version]])"],
-    ["App installs and opens", F, F],
-    ["Layout fits the screen, nothing cut off", F, F],
-    ["Touch controls respond correctly", F, F],
-    ["Progress saved after force-close", F, F],
-    ["Offline mode in airplane mode", F, F],
-    ["Online match between the two phones", F, F],
-    ["Frame rate smooth (no visible stutter)", F, F],
-    ["Battery/heat acceptable after 10 minutes", F, F],
-], widths=[2.6, 2.0, 2.0], size=8.5)
-d.h("D. Observation sheet (one per tester)")
-d.table("Table A-III. Observation sheet", [
-    ["Tester", "Level", "Attempts", "Time to clear", "Stuck or confused", "Quotes", "Bugs", "Help given"],
-    ["T1", "1", "", "", "", "", "", ""],
-    ["T1", "2", "", "", "", "", "", ""],
-    ["T1", "3", "", "", "", "", "", ""],
-    ["T1", "Online", "", "", "", "", "", ""],
-], widths=[0.5, 0.55, 0.6, 0.8, 1.4, 1.3, 0.7, 0.75], size=8.5)
-d.h("E. Feedback form")
-d.p("Tester code: ____  Age range: ☐ under 18 ☐ 18–24 ☐ 25+  Plays mobile games: ☐ daily "
-    "☐ weekly ☐ rarely. Part A: rate each statement in Table IV from 1 (strongly disagree) to 5 (strongly "
-    "agree). Part B: (1) What did you like most? (2) What was the most frustrating or confusing moment? (3) Which "
-    "level was too easy or too hard, and why? (4) Did anything not work as expected? (5) If you could change one "
-    "thing, what would it be? (6) Overall rating, 1–5 stars. [[Attach the completed forms (scans or spreadsheet), "
-    "anonymized.]]", indent=0, after=4)
-d.h("F. Guide questions")
+d.h("C. Development test log")
+d.p("Phone and Editor sessions recorded in the repository's session notes (docs/sessions/). Phone: one mid-range "
+    "Android phone, installed with Build And Run. Frame rates were read from the on-screen counter.", indent=0, after=2)
+d.table("Table A-II. Development test log", [
+    ["Date", "Where", "What was played", "Observed"],
+    ["4 Nov", "Phone", "Movement prototype, touch controls, both cameras", "30 fps default → 55–60 fps after the 60 fps target; jumps cut short by quick taps"],
+    ["5 Nov", "Editor", "Level 1 core loop", "Win → 3 stars → save.json written (17.95 s); phone run of the loop deferred"],
+    ["5–6 Nov", "Not recorded", "Levels 1–3", "Level 1: 2–4 tries; Level 2: 2–3 tries, then retuned, ★★★ in 43 s; generated Level 3 “very easy”, hand-tuned: 3–4 tries"],
+    ["6 Nov", "Phone", "Levels 2–3", "Level 2: 55–60 fps; Level 3 “good”, no fps recorded"],
+    ["6 Nov", "Editor, Phone", "Level 4", "Cleared in the Editor; missing from the phone build until the build list was updated"],
+    ["7 Nov", "Phone", "Levels 3–4 before the visual pass", "Lowest fps in the dark look used in every level: Level 3 about 58, Level 4 about 50; not measured after"],
+    ["16 Nov", "Editor, Phone", "New Listener, player bodies, settings, co-op race", "Listener facing, size and catch adjusted between rounds"],
+    ["29 Nov", "Editor", "Walkthrough of all screens and failure paths", "All checks passed (Section VI); 58–60 fps in the Editor"],
+], widths=[0.5, 0.85, 2.0, 3.15], size=8.5)
+d.h("D. Feedback form for the outside playtest (prepared, not yet used)")
+items = [
+    "The game was fun to play.",
+    "I understood the goal of each level without help.",
+    "The touch controls were easy and responsive.",
+    "Each level felt a little harder than the last, but fair.",
+    "Unlocking the next level made me want to keep playing.",
+    "The win/lose result screen clearly showed how I did.",
+    "Offline mode worked smoothly.",
+    "Joining an online match was easy.",
+    "The online match felt responsive.",
+    "The graphics were clear and attractive.",
+    "The sound and music fit the game.",
+    "Text and buttons were easy to read and tap.",
+    "The game ran without crashes or freezes.",
+    "I would play this game again.",
+    "I would recommend this game to a friend.",
+]
+d.p("Tester code: ____  Age range: ☐ under 18 ☐ 18–24 ☐ 25+  Plays mobile games: ☐ daily ☐ weekly ☐ rarely. "
+    "Part A: rate each statement from 1 (strongly disagree) to 5 (strongly agree):", indent=0, after=2)
+d.table("Table A-III. Part A statements", [["#", "Statement", "1", "2", "3", "4", "5"]] +
+        [[i, s, "☐", "☐", "☐", "☐", "☐"] for i, s in enumerate(items, 1)],
+        widths=[0.35, 4.2, 0.35, 0.35, 0.35, 0.35, 0.35], size=8.5)
+d.p("Part B: (1) What did you like most? (2) What was the most frustrating or confusing moment? (3) Which level was "
+    "too easy or too hard, and why? (4) Did anything not work as expected? (5) If you could change one thing, what "
+    "would it be? (6) Overall rating, 1–5 stars.", indent=0, after=4)
+d.h("E. Guide questions")
 qa = [
     ("How does your level-unlocking system decide which levels are open, and where is that information stored on the phone?",
      "Level 1 is always open. Any other level is open only if the level before it in the catalog has a saved record "
@@ -442,15 +475,23 @@ qa = [
     ("What happens in your game if the internet drops in the middle of an online match? How did you handle it?",
      "The client notices the closed connection and, unless the race had already finished, shows “Disconnected "
      "from server.” and returns to the multiplayer menu; in Local Multiplayer it shows “The other phone "
-     "disconnected.” A failed join times out with a message that suggests checking the server address and Wi-Fi. "
-     "The game never freezes, and offline progress is not affected because multiplayer never writes unlocks."),
+     "disconnected.” A failed join times out with a message that suggests checking the server address and hotspot "
+     "(Fig. A-13). The game never freezes, and offline progress is not affected because multiplayer never writes unlocks."),
     ("Why should the host or server, not each phone, decide the winner of an online match?",
      "If each phone decided, two phones could disagree because of lag, and a modified client could claim a win. The "
      "server (or host phone) sees every player's validated position, runs the Listeners, and is the single source of "
      "truth for catches, scores and places, so every phone shows the same result and cheating is harder."),
-    ("Which playtest finding surprised your team the most, and what did you change because of it?", "[[Answer from the playtest.]]"),
+    ("Which playtest finding surprised your team the most, and what did you change because of it?",
+     "No outside playtest was run; the most surprising finding from development play was that the generated Level 3 "
+     "felt “very easy”. It was made harder and then edited by hand, with a maximum gap of 3.1 m, and it "
+     "took 3–4 tries afterwards. The lesson was that a layout that "
+     "is valid on paper still has to be played to judge its difficulty."),
     ("Which statement in the feedback form scored lowest, and what would you do with one more week?",
-     "[[Name the item and its M, SD and n from Table IV, then the change you would make and how you would test it.]]"),
+     "The form has not been given to testers yet, so there are no scores. With one more week the author would run the "
+     "form with at least five outside players on a phone, compute the mean and SD of each statement, fix the lowest "
+     "item first, and retest the fix with two new players. The weakest point found so far is the frame rate on "
+     "Level 4 (about 50 fps at its lowest before the visual pass, not measured since), which would be measured again "
+     "on the release build."),
     ("Compare developing for Android and iOS: what did your platform choice make easier or harder?",
      "Android made testing easy and free: the APK installs directly on any phone, there is no limit on test devices, "
      "and it was built on Windows. A local hotspot on Android also made internet-free multiplayer possible. iOS would "
@@ -461,10 +502,32 @@ qa = [
 for i, (q, a) in enumerate(qa, 1):
     d.p(f"**{i}. {q}**", indent=0, after=1)
     d.p(a, indent=0, after=5)
-d.h("G. Contribution log")
+d.h("F. Contribution log")
 d.p("Solo project. All commits came from the author's GitHub account YajiHub and the author's own Git name. "
-    "AI tool use is stated in the Acknowledgment. Commit history: https://github.com/YajiHub/still-water/commits/main", indent=0, after=4)
-d.h("H. Screenshots")
-d.p("[[Add phone screenshots of every screen (Checkpoint 6): title, level select with a locked level, level with goal banner, pause, win result, lose result, settings, credits, multiplayer lobby, race result, and the connection-error message.]]", indent=0)
+    "AI tool use is stated in the Acknowledgment. Commit history: https://github.com/YajiHub/still-water/commits/main",
+    indent=0, after=4)
+d.h("G. Screenshots")
+d.p("Captured in Play mode in the Unity Editor on 29 November 2026 (Android build target, landscape Game view).",
+    indent=0, after=4)
+for name, cap in [
+    ("unity-title", "Title page, which is also the mode select (Solo, Local Multiplayer, Online)."),
+    ("unity-select", "Level Select with Levels 4 and 5 locked. Level 1's menu name reads “Level 1 CI/CD” in this "
+                     "build (changed in commit 2a0fe91); its design name is Shallow End."),
+    ("unity-banner", "Goal banner at the start of Level 3."),
+    ("unity-play", "Level 3 during play."),
+    ("unity-splash", "After a fall: splash count 1 and the CLIMB button."),
+    ("unity-pause", "Pause menu: Resume, Retry, Sound and Menu."),
+    ("unity-lose", "Result screen after the Listener caught the player."),
+    ("unity-catch", "The catch close-up of the Listener that plays before the result screen."),
+    ("unity-settings", "Settings: volume, look sensitivity, control layout, camera and character."),
+    ("unity-credits", "Credits: engine, libraries and asset sources with their licenses."),
+    ("unity-local", "Local Multiplayer: host or join by IP address over a hotspot."),
+    ("unity-online", "Online co-op menu with the Render server address."),
+    ("unity-error", "Joining an unused host address ends with a time-out message instead of a crash."),
+    ("unity-lobby", "Online co-op lobby on the Render server, waiting for a second player."),
+]:
+    d.figure(SHOTS / f"{name}.jpg", cap, 4.6, max_h_in=3.3)
+d.figure(SHOTS / "unity-editmode-tests.png", "Unity Test Runner: 112 EditMode tests in 14 fixtures passing.", 3.4,
+         max_h_in=4.0)
 d.save(OUT)
 print("wrote", OUT)

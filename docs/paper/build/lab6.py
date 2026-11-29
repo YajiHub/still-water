@@ -6,15 +6,15 @@ from ieee import Paper
 HERE = Path(__file__).parent
 SHOTS = Path(sys.argv[1])  # folder with the captured screenshots
 REPO = HERE.parents[2]
-OUT = HERE.parents[1] / "paper-lab6.docx"
+OUT = Path(__import__("os").environ.get("PAPER_OUT_DIR", HERE.parents[1])) / "paper-lab6.docx"
 
 d = Paper()
 d.title(
     "A Zero-Cost CI/CD Pipeline for a Multiplayer Game Server Using GitHub Actions and a Self-Hosted Runner",
     [
         "Jopur Jay Montecillo II",
-        "ITSD 85, Section [[SECTION]] — [[School / College]]",
-        "[[email address]]",
+        "ITSD 85, Section 4C, Department of Information Technology",
+        "College of Information Sciences and Computing, Central Mindanao University, Musuan, Bukidnon, Philippines",
     ],
 )
 
@@ -153,7 +153,7 @@ d.listing(
             exit 0
           fi
           sleep 2""",
-    size=5.8,
+    size=6.3,
 )
 d.hh("Health check and versioning")
 d.p(
@@ -276,7 +276,7 @@ d.p(
 
 d.h("Acknowledgment")
 d.p(
-    "The author thanks [[instructor name]] for the laboratory design. AI tools were used in this work: Claude "
+    "The author thanks the ITSD 85 instructor for the laboratory design. AI tools were used in this work: Claude "
     "(Anthropic) and ChatGPT (OpenAI) assisted with writing and reviewing code and configuration, and Claude drafted "
     "this paper from the repository, the GitHub Actions records and the author's notes. The author reviewed and is "
     "responsible for all content and all measurements."
@@ -322,18 +322,17 @@ d.bullets([
     "Repository: https://github.com/YajiHub/still-water (public; shared with Lab 5, so the handout's "
     "`itsd85-lab<no>-…` name is not used).",
     "Workflow runs: https://github.com/YajiHub/still-water/actions",
-    "Release: [[https://github.com/YajiHub/still-water/releases/tag/lab6-v1.0 — create the lab6-v1.0 tag and release, then check this link]]",
-    "Optional recording of Tests A–C: [[Google Drive link]]",
+    "Release: [[https://github.com/YajiHub/still-water/releases/tag/lab6-v1.0 (to be created)]]",
 ])
 d.h("B. Results table (Part 7.5)")
 d.table(
     "Table A-I. Recorded results",
     [
         ["Test", "Expected result", "Actual result", "Push-to-live (min:sec)", "Screenshot"],
-        ["A – good change", "test ✓, deploy ✓, new text and commit ID live", "As expected (PR #3, 5bf732e)", "1:10", "Fig. A-6"],
-        ["B – broken change", "test ✗, merge blocked, server unchanged", "As expected (PR #4, closed)", "n/a", "Fig. A-7, A-8"],
-        ["C – rollback (Method 1)", "old content and a new commit ID live", "As expected (PR #6, 1fc7ded)", "1:00", "Fig. A-9"],
-        ["C – rollback (Method 2)", "previous commit ID live within seconds", "As expected (5bf732e)", "0:00.48", "Fig. A-10"],
+        ["A – good change", "test ✓, deploy ✓, new text and commit ID live", "As expected (PR #3, 5bf732e)", "1:10", "Fig. A-10"],
+        ["B – broken change", "test ✗, merge blocked, server unchanged", "As expected (PR #4, closed)", "n/a", "Fig. A-11, A-12"],
+        ["C – rollback (Method 1)", "old content and a new commit ID live", "As expected (PR #6, 1fc7ded)", "1:00", "Fig. A-13, A-14"],
+        ["C – rollback (Method 2)", "previous commit ID live within seconds", "As expected (5bf732e)", "0:00.48", "Fig. A-15"],
     ],
     widths=[1.3, 1.9, 1.7, 1.0, 0.9], size=8.5,
 )
@@ -396,20 +395,37 @@ for i, (q, a) in enumerate(qa, 1):
 d.h("D. Checkpoint screenshots")
 d.p("Checkpoint 1 (tool versions and SSH to GitHub). Output recorded on the development laptop on 29 Nov 2026:", indent=0)
 d.listing("", "$ git --version   ->  git version 2.52.0.windows.1\n$ node --version  ->  v24.13.0\n$ npm --version   ->  11.19.0", size=8)
-d.p("[[Add the screenshot of `ssh -T git@github.com` showing \u201cHi YajiHub! You've successfully authenticated\u201d.]]", indent=0, after=4)
+d.p("[[Add the screenshot of `ssh -T git@github.com` showing “Hi YajiHub! You've successfully authenticated”, "
+    "taken in the shell that holds the SSH key.]]", indent=0, after=4)
+S = REPO / "docs/screenshots"
 shots = [
-    (REPO / "docs/screenshots/cp2-tests-and-dev.png", "Checkpoint 2: the server's status page running locally with version “dev”. [[Add a screenshot of `npm test` (175 passing).]]", 4.5),
+    (S / "cp2-npm-test.png", "Checkpoint 2: `npm test` in `server/` on the laptop, 175 tests in 25 suites passing (output "
+     "captured from the terminal on 29 Nov 2026).", 5.0),
+    (S / "cp2-hello-dev.png", "Checkpoint 2: the server's status page at http://localhost:2567/ with version “dev”.", 5.0),
+    (S / "cp2-health-dev.png", "Checkpoint 2: `/health` on the laptop returning `{\"status\":\"ok\",\"version\":\"dev\"}`.", 5.0),
     (SHOTS / "cp3-repo.png", "Checkpoint 3: repository file list on GitHub (no node_modules or secrets).", 5.5),
     (SHOTS / "cp4-test-green.png", "Checkpoint 4: green test job with every step (npm ci, lint, typecheck, test).", 5.5),
-    (REPO / "docs/screenshots/cp5-vm-dry-run.png", "Checkpoint 5: /health on the VM after the manual dry-run deploy, showing version “manual”. [[Add the hello-world screenshot.]]", 6.0),
-    (SHOTS / "cp6-deploy-green.png", "Checkpoint 6(b): a green test → deploy run on main (PR #26, ec26597). [[Add 6(a): Settings → Actions → Runners showing stillwater-vm Idle, and 6(c): the browser /health showing the same SHA.]]", 5.5),
+    (S / "cp5-vm-dry-run.png", "Checkpoint 5: /health on the VM after the manual dry-run deploy, showing version “manual”. "
+     "[[Add the `docker run hello-world` screenshot from the VM.]]", 6.0),
+    (S / "cp6a-runner-api.png", "Checkpoint 6(a): the self-hosted runner stillwater-vm registered with the labels "
+     "self-hosted and deploy (GitHub REST API). It shows offline because the VM was shut down when this was taken; "
+     "[[add Settings → Actions → Runners showing it Idle with the VM running]].", 5.0),
+    (SHOTS / "cp6-deploy-green.png", "Checkpoint 6(b): a green test → deploy run on main (PR #26, ec26597).", 5.5),
+    (S / "cp6c-health-log.png", "Checkpoint 6(c): the deploy job's health check for the same run, from the GitHub Actions "
+     "log: /health on the VM reported ec26597dab93… after two tries.", 5.0),
     (SHOTS / "cp-testA-run.png", "Test A: the run that deployed PR #3 (5bf732e).", 5.5),
     (SHOTS / "cp-testB-run.png", "Test B: the red test run for PR #4; deploy skipped.", 5.5),
-    (REPO / "docs/screenshots/cp-testB.png", "Test B: pull request with the failing check and the merge blocked by the ruleset.", 5.5),
-    (REPO / "docs/screenshots/cp-testC-m1.png", "Test C, Method 1: revert pull request #6 with the test check passed and deploy skipped, ready to merge. [[Add the status page after the deploy (banner gone, 1fc7ded live).]]", 5.0),
-    (REPO / "docs/screenshots/cp-testC-m2.png", "Test C, Method 2: SHA-tagged images on the VM, restart of 5bf732e with --no-build (real 0.478 s), and /health reporting 5bf732e.", 5.5),
-    (REPO / "temp/screenshots/billing-overview-1.png", "GitHub billing overview (early November 2026): USD 0.16 metered usage for the month, all from still-water.", 5.5),
-    (REPO / "temp/screenshots/billing-overview-2.png", "Included usage and credits for the same month: the USD 0.16 is discounted 100% as free usage.", 5.0),
+    (S / "cp-testB.png", "Test B: pull request with the failing check and the merge blocked by the ruleset.", 5.5),
+    (S / "cp-testC-m1.png", "Test C, Method 1: revert pull request #6 with the test check passed and deploy skipped, "
+     "ready to merge.", 5.0),
+    (S / "cpC-revert-health-log.png", "Test C, Method 1 after the merge: the deploy job's health check reported "
+     "1fc7ded32e6a… live (GitHub Actions log, 3 Nov 2026).", 5.0),
+    (S / "cp-testC-m2.png", "Test C, Method 2: SHA-tagged images on the VM, restart of 5bf732e with --no-build (real "
+     "0.478 s), and /health reporting 5bf732e.", 5.5),
+    (S / "billing-overview-1.png", "GitHub billing overview (early November 2026): USD 0.16 metered "
+     "usage for the month, all from still-water.", 5.5),
+    (S / "billing-overview-2.png", "Included usage and credits for the same month: the USD 0.16 is "
+     "discounted 100% as free usage.", 5.0),
 ]
 for path, cap, w in shots:
     d.figure(path, cap, w)

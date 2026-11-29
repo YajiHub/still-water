@@ -44,34 +44,69 @@ def _cols(section, n, space_in=0.2):
     cols.set(qn("w:space"), str(int(space_in * 1440)))
 
 
-def _fmt(p, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=0.14, before=0, after=0, line=1.0, keep=False):
+LINE = 1.0  # line spacing for body text; Paper() sets it
+
+
+def _fmt(p, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=0.14, before=0, after=0, line=None, keep=False):
     pf = p.paragraph_format
     p.alignment = align
     pf.first_line_indent = Inches(indent) if indent else None
     pf.space_before = Pt(before)
     pf.space_after = Pt(after)
-    pf.line_spacing = line
+    pf.line_spacing = LINE if line is None else line
     pf.widow_control = True
     if keep:
         pf.keep_with_next = True
 
 
 class Paper:
-    def __init__(self):
+    """IEEE conference layout (A4 template: margins 19/43/14.32 mm, column gap 4.22 mm, Times New Roman 10 pt).
+
+    manuscript=True gives the school manuscript style instead (Arial 12, 1.5 lines, 1-inch margins, one column);
+    it is used only for documents that have no template rule, such as the contribution log.
+    """
+
+    def __init__(self, manuscript=False):
+        global FONT, LINE
+        self.manuscript = manuscript
+        FONT = "Arial" if manuscript else "Times New Roman"
+        LINE = 1.5 if manuscript else 1.0
         self.doc = Document()
         s = self.doc.sections[0]
         s.page_width, s.page_height = Mm(210), Mm(297)
-        s.top_margin, s.bottom_margin = Mm(19), Mm(25)
-        s.left_margin = s.right_margin = Mm(14.3)
+        if manuscript:
+            s.top_margin = s.bottom_margin = s.left_margin = s.right_margin = Inches(1)
+        else:
+            s.top_margin, s.bottom_margin = Mm(19), Mm(43)
+            s.left_margin = s.right_margin = Mm(14.32)
         st = self.doc.styles["Normal"]
         st.font.name = FONT
-        st.font.size = Pt(10)
+        st.font.size = Pt(12 if manuscript else 10)
         st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+        st.paragraph_format.space_after = Pt(0)
+        st.paragraph_format.line_spacing = 1.0
+        if manuscript:
+            self._footer_page_number(s)
         self.h1 = 0
         self.h2 = 0
         self.fig = 0
         self.tab = 0
         self.in_appendix = False
+
+    def _footer_page_number(self, section):
+        p = section.footer.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        r = p.add_run()
+        _font(r, 10)
+        for kind, text in (("begin", None), (None, "PAGE"), ("end", None)):
+            if kind:
+                e = OxmlElement("w:fldChar")
+                e.set(qn("w:fldCharType"), kind)
+            else:
+                e = OxmlElement("w:instrText")
+                e.set(qn("xml:space"), "preserve")
+                e.text = text
+            r._element.append(e)
 
     # ---------- text ----------
     def runs(self, p, text, size=10, bold=None, italic=None):
@@ -99,11 +134,11 @@ class Paper:
     def title(self, text, authors):
         p = self.doc.add_paragraph()
         _fmt(p, WD_ALIGN_PARAGRAPH.CENTER, 0, 0, 8)
-        _font(p.add_run(text), 22)
+        _font(p.add_run(text), 24)
         for i, line in enumerate(authors):
             p = self.doc.add_paragraph()
             _fmt(p, WD_ALIGN_PARAGRAPH.CENTER, 0, 0, 10 if i == len(authors) - 1 else 0)
-            self.runs(p, line, 11 if i == 0 else 10, italic=(i == 1))
+            self.runs(p, line, 11 if i == 0 else 10, italic=(i >= 1))
         sec = self.doc.add_section(WD_SECTION.CONTINUOUS)
         _cols(sec, 2, 0.17)
 
@@ -157,15 +192,23 @@ class Paper:
             p.paragraph_format.first_line_indent = Inches(-0.12)
             self.runs(p, "• " + it, size)
 
-    def figure(self, path, caption, width_in=3.35):
+    def figure(self, path, caption, width_in=3.4, max_h_in=None):
+        """Adds a picture scaled to width_in, but never taller than max_h_in (default: 3.2 in the columns, 4.6 in
+        the appendix), so tall diagrams do not swallow a whole column."""
+        from PIL import Image
         self.fig += 1
+        max_h = max_h_in or (4.6 if self.in_appendix else 3.2)
+        with Image.open(path) as im:
+            w_px, h_px = im.size
+        width_in = min(width_in, max_h * w_px / h_px)
         p = self.doc.add_paragraph()
-        _fmt(p, WD_ALIGN_PARAGRAPH.CENTER, 0, 4, 2, keep=True)
+        _fmt(p, WD_ALIGN_PARAGRAPH.CENTER, 0, 6, 3, line=1.0, keep=True)
         p.add_run().add_picture(str(path), width=Inches(width_in))
         c = self.doc.add_paragraph()
-        _fmt(c, WD_ALIGN_PARAGRAPH.JUSTIFY if not self.in_appendix else WD_ALIGN_PARAGRAPH.CENTER, 0, 0, 6)
-        _font(c.add_run(f"Fig. {'A-' if self.in_appendix else ''}{self.fig}. "), 8)
-        self.runs(c, caption, 8)
+        _fmt(c, WD_ALIGN_PARAGRAPH.JUSTIFY if not self.in_appendix else WD_ALIGN_PARAGRAPH.CENTER, 0, 0, 8, line=1.0)
+        cap = 9 if self.in_appendix else 8
+        _font(c.add_run(f"Fig. {'A-' if self.in_appendix else ''}{self.fig}. "), cap)
+        self.runs(c, caption, cap)
         return self.fig
 
     def placeholder_figure(self, caption, note):
@@ -178,15 +221,18 @@ class Paper:
         _font(c.add_run(f"Fig. {self.fig}. "), 8)
         self.runs(c, caption, 8)
 
-    def table(self, caption, rows, widths=None, size=7.5, header=True):
+    def table(self, caption, rows, widths=None, size=8, header=True, keep_together=True):
         self.tab += 1
         if not self.in_appendix:
             c = self.doc.add_paragraph()
-            _fmt(c, WD_ALIGN_PARAGRAPH.CENTER, 0, 6, 0, keep=True)
+            _fmt(c, WD_ALIGN_PARAGRAPH.CENTER, 0, 8, 0, line=1.0, keep=True)
             _font(c.add_run(f"TABLE {ROMAN[self.tab - 1]}"), 8)
         c = self.doc.add_paragraph()
-        _fmt(c, WD_ALIGN_PARAGRAPH.CENTER, 0, 0, 3, keep=True)
-        self.runs(c, caption.upper() if not self.in_appendix else caption, 8)
+        _fmt(c, WD_ALIGN_PARAGRAPH.CENTER, 0, 0 if not self.in_appendix else 8, 4, line=1.0, keep=True)
+        if self.in_appendix:
+            self.runs(c, caption, 10 if self.manuscript else 9, bold=True)
+        else:
+            _font(c.add_run(caption.upper()), 8, caps=False)
         t = self.doc.add_table(rows=len(rows), cols=len(rows[0]))
         t.style = "Table Grid"
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -197,7 +243,8 @@ class Paper:
                 if widths:
                     cell.width = Inches(widths[j])
                 cp = cell.paragraphs[0]
-                _fmt(cp, WD_ALIGN_PARAGRAPH.LEFT, 0, 0, 0)
+                _fmt(cp, WD_ALIGN_PARAGRAPH.LEFT, 0, 1, 1, line=1.0,
+                     keep=keep_together and i < len(rows) - 1)
                 self.runs(cp, str(val), size, bold=(header and i == 0) or None)
                 tcPr = cell._tc.get_or_add_tcPr()
                 mar = OxmlElement("w:tcMar")
@@ -212,18 +259,23 @@ class Paper:
             grid = t._tbl.tblGrid
             for j, g in enumerate(grid.findall(qn("w:gridCol"))):
                 g.set(qn("w:w"), str(int(widths[j] * 1440)))
+        for i, row in enumerate(t.rows):
+            trPr = row._tr.get_or_add_trPr()
+            trPr.append(OxmlElement("w:cantSplit"))
+            if i == 0 and header:
+                trPr.append(OxmlElement("w:tblHeader"))
         sp = self.doc.add_paragraph()
-        _fmt(sp, indent=0, after=2)
+        _fmt(sp, indent=0, after=4, line=1.0)
         _font(sp.add_run(""), 4)
         return self.tab
 
-    def listing(self, caption, code, size=6.5):
+    def listing(self, caption, code, size=8):
         c = self.doc.add_paragraph()
-        _fmt(c, WD_ALIGN_PARAGRAPH.LEFT, 0, 4, 2, keep=True)
+        _fmt(c, WD_ALIGN_PARAGRAPH.LEFT, 0, 6, 3, line=1.0, keep=True)
         self.runs(c, caption, 8)
         for line in code.strip("\n").split("\n"):
             p = self.doc.add_paragraph()
-            _fmt(p, WD_ALIGN_PARAGRAPH.LEFT, 0, 0, 0, keep=True)
+            _fmt(p, WD_ALIGN_PARAGRAPH.LEFT, 0, 0, 0, line=1.0, keep=True)
             p.paragraph_format.left_indent = Inches(0.05)
             r = p.add_run(line if line else " ")
             _font(r, size, mono=True)
@@ -241,8 +293,14 @@ class Paper:
             self.runs(p, r, 8)
 
     def appendix(self, title):
+        """Starts the one-column appendix. The template's rules cover the paper body, so the appendix uses slightly
+        more open spacing (1.15 lines) to stay readable."""
+        global LINE
         sec = self.doc.add_section(WD_SECTION.NEW_PAGE)
         _cols(sec, 1)
+        sec.bottom_margin = Mm(25)
+        sec.left_margin = sec.right_margin = Mm(20)
+        LINE = 1.15
         self.in_appendix = True
         self.fig = 0
         p = self.doc.add_paragraph()
